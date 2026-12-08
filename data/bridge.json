@@ -1,29 +1,29 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-08T13:01:00.345728+00:00",
+  "updatedAt": "2026-12-08T13:30:50.520470+00:00",
   "source": "Ethereum mainnet / Etherscan API V2",
   "bridge": "0x8334c5f8fdb1200d80210c9ccc314664b51a0bcd",
   "token": "0x6c6ee5e31d828de241282b9606c8e98ea48526e2",
   "orderbook": "0x37fc0efec37d19f8a221aa4f8f7600c9ba2acd20",
   "decimals": 18,
-  "snapshotBlock": 26585646,
+  "snapshotBlock": 26585792,
   "scanFromBlock": 26298741,
   "lockCounterChecked": true,
   "metricsMethod": "Verified Lock and AdminWithdraw logs; live vaultBalance; claims inferred from vault reconciliation",
-  "currentLocked": "31608104.789006",
+  "currentLocked": "31609104.789006",
   "totalSupply": "177619433541.1413123443803357",
-  "percentOfSupplyLocked": "0.01779540907143177842134152492",
-  "totalDeposited": "31608724.789006",
+  "percentOfSupplyLocked": "0.01779597207288948117536578156",
+  "totalDeposited": "31609724.789006",
   "totalWithdrawn": "620",
   "estimatedClaimed": "620",
   "adminWithdrawn": "0",
-  "depositTransfers": 53,
-  "depositTransactions": 53,
-  "uniqueDepositingWallets": 30,
-  "newDepositingWallets7d": 0,
+  "depositTransfers": 54,
+  "depositTransactions": 54,
+  "uniqueDepositingWallets": 31,
+  "newDepositingWallets7d": 1,
   "adminWithdrawalEvents": 0,
   "withdrawalTransfers": null,
-  "trackedEvents": 53,
+  "trackedEvents": 54,
   "timeline": [
     {
       "date": "2026-10-30",
@@ -114,6 +114,11 @@
       "date": "2026-12-07",
       "cumulativeDeposited": "31608724.789006",
       "deposited": "2649872"
+    },
+    {
+      "date": "2026-12-08",
+      "cumulativeDeposited": "31609724.789006",
+      "deposited": "1000"
     }
   ],
   "walletTimeline": [
@@ -206,9 +211,21 @@
       "date": "2026-12-07",
       "uniqueWallets": 30,
       "newWallets": 0
+    },
+    {
+      "date": "2026-12-08",
+      "uniqueWallets": 31,
+      "newWallets": 1
     }
   ],
   "recentTransactions": [
+    {
+      "hash": "0xa65baba740d1c55aba4a914139146f00762823b66c6cf1f3409b50fb3cfafbe7",
+      "direction": "in",
+      "amount": "1000",
+      "date": "2026-12-08T13:02:11+00:00",
+      "counterparty": "0xb6f4fa5984e051649e9cf6372e3fdff2a594eab6"
+    },
     {
       "hash": "0x99094257dc05b9e1c89dd512a5b83f1d0fc898b3ef3f08b0fd30e3d4f205b649",
       "direction": "in",
@@ -340,13 +357,6 @@
       "direction": "in",
       "amount": "1000000",
       "date": "2026-11-07T16:52:35+00:00",
-      "counterparty": "0x1e4f13bfd885268802cf9a00cda2f1914e1666bc"
-    },
-    {
-      "hash": "0xc3e61b4b297842a6c9c9d594cd48070102d2cdf3a42d8afe6a61d342da574f2a",
-      "direction": "in",
-      "amount": "1000000",
-      "date": "2026-11-07T16:40:35+00:00",
       "counterparty": "0x1e4f13bfd885268802cf9a00cda2f1914e1666bc"
     }
   ],
