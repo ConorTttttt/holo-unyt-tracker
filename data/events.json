@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "fromBlock": 26298741,
-  "toBlock": 26595773,
+  "toBlock": 26595922,
   "events": [
     {
       "type": "lock",
@@ -542,6 +542,16 @@
       "sender": "0xb6f4fa5984e051649e9cf6372e3fdff2a594eab6",
       "amountRaw": "1000000000000000000000",
       "lockId": 53
+    },
+    {
+      "type": "lock",
+      "hash": "0xc80dfcb0c14acccbe20bbb63a63f74c12aa1bea9a5be57deb603922efb90fa22",
+      "logIndex": 299,
+      "blockNumber": 26595785,
+      "timestamp": 1796857391,
+      "sender": "0xc126848c6d9fc8a66e20404e099c1b09c0bed7fd",
+      "amountRaw": "148785000000000000000000",
+      "lockId": 54
     }
   ]
 }

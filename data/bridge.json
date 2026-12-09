@@ -1,29 +1,29 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-09T23:01:05.260817+00:00",
+  "updatedAt": "2026-12-09T23:30:46.425834+00:00",
   "source": "Ethereum mainnet / Etherscan API V2",
   "bridge": "0x8334c5f8fdb1200d80210c9ccc314664b51a0bcd",
   "token": "0x6c6ee5e31d828de241282b9606c8e98ea48526e2",
   "orderbook": "0x37fc0efec37d19f8a221aa4f8f7600c9ba2acd20",
   "decimals": 18,
-  "snapshotBlock": 26595773,
+  "snapshotBlock": 26595922,
   "scanFromBlock": 26298741,
   "lockCounterChecked": true,
   "metricsMethod": "Verified Lock and AdminWithdraw logs; live vaultBalance; claims inferred from vault reconciliation",
-  "currentLocked": "31609104.789006",
+  "currentLocked": "31757889.789006",
   "totalSupply": "177619433541.1413123443803357",
-  "percentOfSupplyLocked": "0.01779597207288948117536578156",
-  "totalDeposited": "31609724.789006",
+  "percentOfSupplyLocked": "0.01787973824477378543286480567",
+  "totalDeposited": "31758509.789006",
   "totalWithdrawn": "620",
   "estimatedClaimed": "620",
   "adminWithdrawn": "0",
-  "depositTransfers": 54,
-  "depositTransactions": 54,
-  "uniqueDepositingWallets": 31,
-  "newDepositingWallets7d": 1,
+  "depositTransfers": 55,
+  "depositTransactions": 55,
+  "uniqueDepositingWallets": 32,
+  "newDepositingWallets7d": 2,
   "adminWithdrawalEvents": 0,
   "withdrawalTransfers": null,
-  "trackedEvents": 54,
+  "trackedEvents": 55,
   "timeline": [
     {
       "date": "2026-10-30",
@@ -119,6 +119,11 @@
       "date": "2026-12-08",
       "cumulativeDeposited": "31609724.789006",
       "deposited": "1000"
+    },
+    {
+      "date": "2026-12-09",
+      "cumulativeDeposited": "31758509.789006",
+      "deposited": "148785"
     }
   ],
   "walletTimeline": [
@@ -216,9 +221,21 @@
       "date": "2026-12-08",
       "uniqueWallets": 31,
       "newWallets": 1
+    },
+    {
+      "date": "2026-12-09",
+      "uniqueWallets": 32,
+      "newWallets": 1
     }
   ],
   "recentTransactions": [
+    {
+      "hash": "0xc80dfcb0c14acccbe20bbb63a63f74c12aa1bea9a5be57deb603922efb90fa22",
+      "direction": "in",
+      "amount": "148785",
+      "date": "2026-12-09T23:03:11+00:00",
+      "counterparty": "0xc126848c6d9fc8a66e20404e099c1b09c0bed7fd"
+    },
     {
       "hash": "0xa65baba740d1c55aba4a914139146f00762823b66c6cf1f3409b50fb3cfafbe7",
       "direction": "in",
@@ -351,13 +368,6 @@
       "amount": "1000250",
       "date": "2026-11-08T02:56:59+00:00",
       "counterparty": "0xade217cbfa8d099c10ce3b93938ee24bff6e39af"
-    },
-    {
-      "hash": "0x5b6b62de632abf34ac8fe98414b33fc8b13a88cba5765f691db879285b9abcc3",
-      "direction": "in",
-      "amount": "1000000",
-      "date": "2026-11-07T16:52:35+00:00",
-      "counterparty": "0x1e4f13bfd885268802cf9a00cda2f1914e1666bc"
     }
   ],
   "note": "Ethereum Lock senders are distinct addresses, not verified Unyt accounts or people. HOT exited from the vault = Lock events - current vaultBalance(); admin exits come from AdminWithdraw events; the remainder is an inferred claim total, not a direct count of individual coupon claims. Historical chart shows cumulative locks, not historical vault balance."
