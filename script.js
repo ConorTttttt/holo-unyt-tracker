@@ -34,6 +34,7 @@ function timeAgo(date) {
 
 const dayStart = t => Math.floor(t / DAY) * DAY;
 const dayLabel = (t, year) => new Date(t).toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: year ? 'numeric' : undefined, timeZone: 'UTC'});
+const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 const shortHex = s => s.slice(0, 6) + '…' + s.slice(-4);
 
 // Sum a daily series over `days` UTC calendar days, ending `skip` days before
@@ -304,12 +305,12 @@ function showEvents() {
   const sorted = eventsState.sort === 'largest' ? [...events].sort((a, b) => Number(b.amount) - Number(a.amount)) : events;
   const partial = !complete && (current.trackedEvents || 0) > events.length;
   $('events-sub').textContent = (partial ? `Showing the latest ${events.length} only. ` : '') + "Claims aren't listed because they can only be estimated. Times are in UTC.";
-  const link = (kind, hex) => `<a class="hash" target="_blank" rel="noopener" href="https://etherscan.io/${kind}/${hex}">${shortHex(hex)} ↗</a>`;
+  const link = (kind, hex) => `<a class="hash" target="_blank" rel="noopener" href="https://etherscan.io/${kind}/${hex}">${shortHex(hex)} ${icon('out')}</a>`;
   const focused = $('transactions').contains(document.activeElement) ? document.activeElement.href : null;
   $('transactions').innerHTML = sorted.slice(0, eventsState.shown).map(tx => {
     const incoming = tx.direction === 'in', date = new Date(tx.date), wallet = String(tx.counterparty || '');
     const exact = date.toLocaleString('en-GB', {timeZone: 'UTC', dateStyle: 'medium', timeStyle: 'short'});
-    return `<tr role="row"><td role="cell" class="${incoming ? 'incoming' : 'outgoing'}">${incoming ? '↓ Deposit' : '↑ Admin release'}</td><td role="cell"><b>${formatHOT(tx.amount)}</b></td><td role="cell">${escapeText(timeAgo(date))} <small>${escapeText(exact)}</small></td><td role="cell"><span class="tag">${incoming ? 'From' : 'To'} </span>${/^0x[a-fA-F0-9]{40}$/.test(wallet) ? link('address', wallet) : '—'}</td><td role="cell"><span class="tag">Tx </span>${link('tx', tx.hash)}</td></tr>`;
+    return `<tr role="row"><td role="cell" class="${incoming ? 'incoming' : 'outgoing'}">${incoming ? icon('down') + ' Deposit' : icon('up') + ' Admin release'}</td><td role="cell"><b>${formatHOT(tx.amount)}</b></td><td role="cell">${escapeText(timeAgo(date))} <small>${escapeText(exact)}</small></td><td role="cell"><span class="tag">${incoming ? 'From' : 'To'} </span>${/^0x[a-fA-F0-9]{40}$/.test(wallet) ? link('address', wallet) : '—'}</td><td role="cell"><span class="tag">Tx </span>${link('tx', tx.hash)}</td></tr>`;
   }).join('') || '<tr role="row"><td role="cell" colspan="5" class="emptycell">No deposits or admin releases yet.</td></tr>';
   if (focused) [...$('transactions').querySelectorAll('a')].find(a => a.href === focused)?.focus({preventScroll: true});
   const left = sorted.length - eventsState.shown;
