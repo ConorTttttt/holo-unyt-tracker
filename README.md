@@ -9,16 +9,16 @@ The static GitHub Pages site tracks the [Ethereum mainnet HOT bridge](https://et
 | Dashboard metric | Source and meaning |
 | --- | --- |
 | **Currently locked** | `HoloLockVault.vaultBalance()` → HOT in the specific Raindex V6 vault owned by the bridge contract. NOT the HOT balance on the bridge's own Ethereum address. |
-| **HOT supply bridged (%)** | The vault balance divided by Ethereum HOT ERC-20 `totalSupply()` × 100. Total supply is read on-chain, not hard-coded or equated with circulating supply. |
+| **Share of all HOT (%)** | The vault balance divided by Ethereum HOT ERC-20 `totalSupply()` × 100. Total supply is read on-chain, not hard-coded or equated with circulating supply. |
 | **Total bridged in** | Sum of `Lock(address,uint256,bytes32,uint256)` events emitted by the bridge contract. Actual bridge lock calls, not arbitrary ERC-20 deposits. |
-| **Unique locking wallets** | Count distinct Ethereum `Lock.sender` values, case-insensitive. A wallet counts once no matter how many locks. Contract wallets and multiple wallets belonging to one person are possible. This is **not** a unique Unyt-user count. |
-| **Lock transactions** | Unique Ethereum transaction hashes that emitted one or more `Lock` events. The separate lock-event count captures multiple locks in one transaction. |
-| **New locking wallets (7d)** | Ethereum sender addresses whose **first-ever** `Lock` event was within the last rolling 7 days (UTC). |
-| **Total released from vault** | `sum(Lock amounts) - current vaultBalance()`. This is net HOT that has left the specific vault according to Ethereum-side accounting (may include exits by various supported flows). |
+| **Wallets that locked HOT** | Count distinct Ethereum `Lock.sender` values, case-insensitive. A wallet counts once no matter how many locks. Contract wallets and multiple wallets belonging to one person are possible. This is **not** a unique Unyt-user count. |
+| **Deposits** | Number of verified `Lock` events. |
+| **Last 7 days** | HOT deposited, and wallets making their **first-ever** `Lock`, over the seven UTC calendar days ending on the day of the last sync. The 30-day comparison uses the same day-based counting. |
+| **Released** | `sum(Lock amounts) - current vaultBalance()`. This is net HOT that has left the specific vault according to Ethereum-side accounting (may include exits by various supported flows). |
 | **Emergency admin releases** | Sum of the bridge's explicit `AdminWithdraw(address,uint256,address)` events. |
-| **Estimated claim releases** | `total released - emergency admin releases`. It is an **inference** from net vault accounting; NOT a directly verified list or count of individual coupon claims. The updater refuses to publish if reconciliation is impossible. |
-| **Cumulative deposits chart** | Historical cumulative `Lock` events. **Not** a historical vault balance (historical claim timestamps cannot be derived from these events). |
-| **Recent verified events** | Recent `Lock` and `AdminWithdraw` events. Individual coupon claims aren't listed: we do not invent per-claim data. |
+| **Claims (estimated)** | `total released - emergency admin releases`. It is an **inference** from net vault accounting; NOT a directly verified list or count of individual coupon claims. The updater refuses to publish if reconciliation is impossible. |
+| **HOT bridged in over time** | Historical cumulative `Lock` events. **Not** a historical vault balance (historical claim timestamps cannot be derived from these events). |
+| **Recent deposits and admin releases** | Recent `Lock` and `AdminWithdraw` events. Individual coupon claims aren't listed: we do not invent per-claim data. |
 
 The [HoloLockVault contract source](https://github.com/unytco/raindex-orders/blob/main/src/HoloLockVault.sol) shows `lock()` transferring HOT into a Raindex vault and emitting `Lock`, and `adminWithdraw()` emitting `AdminWithdraw`. Ordinary coupon redemptions operate through the Raindex claim order, rather than a `Claim` event on HoloLockVault. The current release total is thus useful, but coupon-claim counts or dates would require more specialized Raindex-event indexing and validation.
 
