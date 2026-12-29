@@ -172,8 +172,9 @@ footer{margin-top:44px;padding:20px 0 44px;border-top:1px solid var(--rule);font
 @media(max-width:860px){.charts{grid-template-columns:minmax(0,1fr)}.charts .panel+.panel{margin-top:36px}}
 @media(max-width:640px){
   .wrap{padding:0 16px}
-  .hero{padding:24px 0 20px}
-  .hero>p:not(.notice){font-size:17px}
+  .hero{padding:20px 0 18px}
+  .hero>p:not(.notice){font-size:16px;line-height:1.45}
+  .bar{margin-top:10px}
   /* The main box runs edge to edge. */
   .cards{margin:0 -16px;padding:0 16px}
   .card{padding:14px 0 16px 16px}
@@ -193,6 +194,8 @@ footer{margin-top:44px;padding:20px 0 44px;border-top:1px solid var(--rule);font
   .equation b{font-size:16px;order:2}
   .equation i{font-size:18px}
   .narrow{display:inline}
+  .wide{display:none}
+  .notice.narrow{display:block;margin-top:16px}
   /* The day readout gets its own row, so it never covers the plot. */
   .chartbox{height:210px;margin-top:62px}
   .hint{display:block;position:absolute;top:-34px;font-size:13px;color:var(--muted)}
