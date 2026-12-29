@@ -305,7 +305,7 @@ function showEvents() {
   const sorted = eventsState.sort === 'largest' ? [...events].sort((a, b) => Number(b.amount) - Number(a.amount)) : events;
   const partial = !complete && (current.trackedEvents || 0) > events.length;
   $('events-sub').textContent = (partial ? `Showing the latest ${events.length} only. ` : '') + "Claims aren't listed because they can only be estimated. Times are in UTC.";
-  const link = (kind, hex) => `<a class="hash" target="_blank" rel="noopener" href="https://etherscan.io/${kind}/${hex}">${shortHex(hex)} ${icon('out')}</a>`;
+  const link = (kind, hex) => `<a class="hash" target="_blank" rel="noopener" href="https://etherscan.io/${kind}/${hex}">${shortHex(hex)}${icon('out')}</a>`;
   const focused = $('transactions').contains(document.activeElement) ? document.activeElement.href : null;
   $('transactions').innerHTML = sorted.slice(0, eventsState.shown).map(tx => {
     const incoming = tx.direction === 'in', date = new Date(tx.date), wallet = String(tx.counterparty || '');
@@ -421,6 +421,8 @@ $('more').addEventListener('click', () => {
 load();
 // Fonts can arrive after the first drawing.
 document.fonts?.ready.then(() => drawCharts(true));
+// The charts read their colours from the page, so redraw them when the device switches between light and dark.
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => drawCharts(true));
 // Phones fire resize when the address bar hides; only a new width matters.
 let lastWidth = window.innerWidth;
 window.addEventListener('resize', () => {

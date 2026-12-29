@@ -2,17 +2,18 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b1020">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fafbfd" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
   <meta name="description" content="Unofficial, community-made HOT to Unyt Ethereum bridge tracking dashboard. Not affiliated with Holo or Unyt.">
   <title>Unofficial Community Tracker — HOLO / Unyt Bridge</title>
-  <link rel="stylesheet" href="style.css?v=10">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=11">
+  <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
   <link rel="canonical" href="https://conortttttt.github.io/holo-unyt-tracker/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://conortttttt.github.io/holo-unyt-tracker/">
   <meta property="og:title" content="HOLO Bridge Tracker (unofficial)">
   <meta property="og:description" content="How much HOT is locked in the Ethereum bridge to Unyt, and how many wallets have used it. Made by a community member.">
-  <meta property="og:image" content="https://conortttttt.github.io/holo-unyt-tracker/social-card.png">
+  <meta property="og:image" content="https://conortttttt.github.io/holo-unyt-tracker/social-card.png?v=2">
   <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="HOLO Bridge Tracker, an unofficial community dashboard">
   <meta name="twitter:card" content="summary_large_image">
@@ -27,33 +28,31 @@
     <symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
     <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
   </defs></svg>
-  <div class="glow"></div>
   <main class="wrap" id="main">
     <header class="topbar">
-      <div class="brand"><span class="mark" aria-hidden="true">H</span><div><b>HOLO <span class="slash">/</span> UNYT</b><small>Community tracker</small></div></div>
-      <a class="explorer" href="https://etherscan.io/address/0x8334c5f8fdb1200d80210c9ccc314664b51a0bcd#tokentxns" target="_blank" rel="noopener">Etherscan <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></a>
+      <div class="brand"><div><b>HOLO / UNYT</b><small>Community tracker</small></div></div>
+      <a class="explorer" href="https://etherscan.io/address/0x8334c5f8fdb1200d80210c9ccc314664b51a0bcd#tokentxns" target="_blank" rel="noopener">Etherscan<svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></a>
     </header>
 
     <section class="hero">
-      <h1>HOLO <em>Bridge Tracker</em></h1>
+      <h1>HOLO Bridge Tracker</h1>
       <p>How much HOT has been locked in the Ethereum bridge to Unyt, and how many wallets have used it. HOT locked here can be mirrored on Unyt and swapped for HoloFuel.</p>
       <div class="bar"><div class="status" id="status" data-state="waiting" role="status"><span class="dot" aria-hidden="true"></span><span id="status-text">Loading data…</span></div>
-      <button type="button" class="outline" id="retry" hidden>Try again</button>
-      <a class="jump" href="#spend">Where to spend HoloFuel <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a></div>
+      <button type="button" class="outline" id="retry" hidden>Try again</button></div>
       <p class="notice"><strong>Unofficial.</strong> Made by a community member. Not operated by, affiliated with, or endorsed by Holo or Unyt.</p>
     </section>
 
     <section class="cards" aria-label="Bridge statistics">
-      <div class="card primary"><h2 class="label">Currently locked</h2><div class="value"><span id="locked">—</span> <small>HOT</small></div><p class="unit" id="locked-exact" data-wait>Waiting for data</p></div>
-      <div class="card"><h2 class="label">Share of all HOT</h2><div class="value" id="bridged-percent">—</div><p class="unit" id="supply-ratio" data-wait>Waiting for data</p></div>
-      <div class="card"><h2 class="label">Unique locking wallets</h2><div class="value" id="unique-wallets">—</div><p class="unit"><span id="lock-count">—</span> deposits in total</p></div>
+      <div class="card primary"><h2 class="label">Currently locked</h2><div class="value"><span id="locked">—</span> <small>HOT</small></div><p class="unit" id="locked-exact" data-wait>Waiting for data</p>
+        <div class="activity" id="activity" hidden>
+          <p id="activity-last"></p>
+          <p id="activity-trend"></p>
+          <p id="activity-early"></p>
+        </div></div>
+      <div class="card"><h2 class="label">Share of all HOT</h2><div class="value fig" id="bridged-percent">—</div><p class="unit" id="supply-ratio" data-wait>Waiting for data</p></div>
+      <div class="card"><h2 class="label">Unique locking wallets</h2><div class="value fig" id="unique-wallets">—</div><p class="unit"><span id="lock-count">—</span> deposits in total</p></div>
       <div class="card"><h2 class="label">Last 7 days</h2><div class="value"><span id="week-hot">—</span> <small>HOT in</small></div><p class="unit" id="week-wallets" data-wait>Waiting for data</p></div>
-    </section>
-
-    <section class="activity" aria-label="Recent activity" id="activity" hidden>
-      <p id="activity-last"></p>
-      <p id="activity-trend"></p>
-      <p id="activity-early"></p>
+      <a class="card spend-tile" href="#spend"><b>Where can I spend HoloFuel?</b><span>6 places accept it<svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></span></a>
     </section>
 
     <div class="toolbar">
@@ -74,14 +73,14 @@
       <div class="arrows"><button type="button" id="spend-prev" aria-label="Previous places"><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg></button><button type="button" id="spend-next" aria-label="Next places"><svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></button></div></div>
       <!-- Hand-kept list: see "Places that accept HoloFuel" in README.md before editing. -->
       <ul class="places" id="places" tabindex="0" aria-label="Places that accept HoloFuel">
-        <li><a href="https://directory.holoventures.io/listings/coasys/" target="_blank" rel="noopener"><b>Coasys <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></b><span>Collaboration tools for groups and their AI agents.</span><small>HoloFuel pays for <strong>hosted services</strong></small></a></li>
-        <li><a href="https://directory.holoventures.io/listings/edge-nodes/" target="_blank" rel="noopener"><b>Edge Nodes <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></b><span>Hosting from a network of independent operators.</span><small>HoloFuel pays for <strong>hosting workloads</strong></small></a></li>
-        <li><a href="https://directory.holoventures.io/listings/flowsta-identity-and-vault/" target="_blank" rel="noopener"><b>Flowsta <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></b><span>Sign-in and private data kept on your own devices.</span><small>HoloFuel pays for <strong>Pro features</strong></small></a></li>
-        <li><a href="https://directory.holoventures.io/listings/sign-it/" target="_blank" rel="noopener"><b>Sign It <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></b><span>Prove you made something, and set terms for its use.</span><small>HoloFuel pays for <strong>cloud-based signing</strong></small></a></li>
-        <li><a href="https://directory.holoventures.io/listings/wind-tunnel/" target="_blank" rel="noopener"><b>Wind Tunnel <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></b><span>Scale testing for Holochain apps.</span><small>HoloFuel pays for <strong>hosting workloads</strong></small></a></li>
-        <li><a href="https://directory.holoventures.io/listings/your-own-ai/" target="_blank" rel="noopener"><b>Your Own AI <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></b><span>Private AI on your own computer.</span><small>HoloFuel pays for <strong>online frontier models and other Pro features</strong></small></a></li>
+        <li><a href="https://directory.holoventures.io/listings/coasys/" target="_blank" rel="noopener"><b>Coasys<svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></b><span>Collaboration tools for groups and their AI agents.</span><small>HoloFuel pays for <strong>hosted services</strong></small></a></li>
+        <li><a href="https://directory.holoventures.io/listings/edge-nodes/" target="_blank" rel="noopener"><b>Edge Nodes<svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></b><span>Hosting from a network of independent operators.</span><small>HoloFuel pays for <strong>hosting workloads</strong></small></a></li>
+        <li><a href="https://directory.holoventures.io/listings/flowsta-identity-and-vault/" target="_blank" rel="noopener"><b>Flowsta<svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></b><span>Sign-in and private data kept on your own devices.</span><small>HoloFuel pays for <strong>Pro features</strong></small></a></li>
+        <li><a href="https://directory.holoventures.io/listings/sign-it/" target="_blank" rel="noopener"><b>Sign It<svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></b><span>Prove you made something, and set terms for its use.</span><small>HoloFuel pays for <strong>cloud-based signing</strong></small></a></li>
+        <li><a href="https://directory.holoventures.io/listings/wind-tunnel/" target="_blank" rel="noopener"><b>Wind Tunnel<svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></b><span>Scale testing for Holochain apps.</span><small>HoloFuel pays for <strong>hosting workloads</strong></small></a></li>
+        <li><a href="https://directory.holoventures.io/listings/your-own-ai/" target="_blank" rel="noopener"><b>Your Own AI<svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></b><span>Private AI on your own computer.</span><small>HoloFuel pays for <strong>online frontier models and other Pro features</strong></small></a></li>
       </ul>
-      <p class="sub">List checked 29 Dec 2026. These are separate projects, not run or endorsed by this tracker. <a href="https://directory.holoventures.io/" target="_blank" rel="noopener">Browse the full directory <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></a></p>
+      <p class="sub">List checked 29 Dec 2026. These are separate projects, not run or endorsed by this tracker. <a href="https://directory.holoventures.io/" target="_blank" rel="noopener">Browse the full directory<svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></a></p>
     </section>
 
     <section class="panel">
@@ -118,9 +117,9 @@
     <footer>
       <div class="address"><span>Bridge contract</span><a target="_blank" rel="noopener" href="https://etherscan.io/address/0x8334c5f8fdb1200d80210c9ccc314664b51a0bcd">0x8334c5f8fdb1200d80210c9ccc314664b51a0bcd</a><button type="button" data-copy="0x8334c5f8fdb1200d80210c9ccc314664b51a0bcd" aria-label="Copy bridge contract address">Copy</button></div>
       <div class="address"><span>HOT token contract</span><a target="_blank" rel="noopener" href="https://etherscan.io/token/0x6c6ee5e31d828de241282b9606c8e98ea48526e2">0x6c6ee5e31d828de241282b9606c8e98ea48526e2</a><button type="button" data-copy="0x6c6ee5e31d828de241282b9606c8e98ea48526e2" aria-label="Copy HOT token contract address">Copy</button></div>
-      <p><a href="https://github.com/ConorTttttt/holo-unyt-tracker" target="_blank" rel="noopener">Source code and corrections on GitHub <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></a></p>
+      <p><a href="https://github.com/ConorTttttt/holo-unyt-tracker" target="_blank" rel="noopener">Source code and corrections on GitHub<svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></a></p>
       <p id="copy-status" class="sr" role="status"></p>
     </footer>
-  </main><script src="script.js?v=10" defer></script>
+  </main><script src="script.js?v=11" defer></script>
 </body>
 </html>
