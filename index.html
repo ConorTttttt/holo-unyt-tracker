@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#fafbfd" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
   <meta name="description" content="Unofficial, community-made HOT to Unyt Ethereum bridge tracking dashboard. Not affiliated with Holo or Unyt.">
   <title>Unofficial Community Tracker — HOLO / Unyt Bridge</title>
-  <link rel="stylesheet" href="style.css?v=11">
+  <link rel="stylesheet" href="style.css?v=12">
   <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
   <link rel="canonical" href="https://conortttttt.github.io/holo-unyt-tracker/">
   <meta property="og:type" content="website">
@@ -36,10 +36,11 @@
 
     <section class="hero">
       <h1>HOLO Bridge Tracker</h1>
-      <p>How much HOT has been locked in the Ethereum bridge to Unyt, and how many wallets have used it. HOT locked here can be mirrored on Unyt and swapped for HoloFuel.</p>
+      <p><span class="wide">How much HOT has been locked in the Ethereum bridge to Unyt, and how many wallets have used it. HOT locked here can be mirrored on Unyt and swapped for HoloFuel.</span><span class="narrow">Ethereum HOT locked in the bridge to Unyt for HoloFuel.</span></p>
       <div class="bar"><div class="status" id="status" data-state="waiting" role="status"><span class="dot" aria-hidden="true"></span><span id="status-text">Loading data…</span></div>
       <button type="button" class="outline" id="retry" hidden>Try again</button></div>
-      <p class="notice"><strong>Unofficial.</strong> Made by a community member. Not operated by, affiliated with, or endorsed by Holo or Unyt.</p>
+      <!-- On phones this moves to the footer; keep both copies the same. -->
+      <p class="notice wide"><strong>Unofficial.</strong> Made by a community member. Not operated by, affiliated with, or endorsed by Holo or Unyt.</p>
     </section>
 
     <section class="cards" aria-label="Bridge statistics">
@@ -118,6 +119,7 @@
       <div class="address"><span>Bridge contract</span><a target="_blank" rel="noopener" href="https://etherscan.io/address/0x8334c5f8fdb1200d80210c9ccc314664b51a0bcd">0x8334c5f8fdb1200d80210c9ccc314664b51a0bcd</a><button type="button" data-copy="0x8334c5f8fdb1200d80210c9ccc314664b51a0bcd" aria-label="Copy bridge contract address">Copy</button></div>
       <div class="address"><span>HOT token contract</span><a target="_blank" rel="noopener" href="https://etherscan.io/token/0x6c6ee5e31d828de241282b9606c8e98ea48526e2">0x6c6ee5e31d828de241282b9606c8e98ea48526e2</a><button type="button" data-copy="0x6c6ee5e31d828de241282b9606c8e98ea48526e2" aria-label="Copy HOT token contract address">Copy</button></div>
       <p><a href="https://github.com/ConorTttttt/holo-unyt-tracker" target="_blank" rel="noopener">Source code and corrections on GitHub<svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></a></p>
+      <p class="notice narrow"><strong>Unofficial.</strong> Made by a community member. Not operated by, affiliated with, or endorsed by Holo or Unyt.</p>
       <p id="copy-status" class="sr" role="status"></p>
     </footer>
   </main><script src="script.js?v=11" defer></script>
