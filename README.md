@@ -50,6 +50,8 @@ No additional paid service or API secret is required beyond your existing Ethers
 
 **Link previews:** `index.html` has absolute links to `social-card.png` and the site address. Update them if the site moves to a different URL.
 
+**Look:** the site follows each visitor's light or dark device setting. Both sets of colours are at the top of `style.css`. The fonts (Fira Sans and Space Grotesk, under the SIL Open Font License) are kept in `fonts/`, so the page loads nothing from a font service. After changing `style.css` or `script.js`, raise the `?v=` number in `index.html` so browsers fetch the new file.
+
 ## Places that accept HoloFuel
 
 The "Where can I spend HoloFuel?" cards in `index.html` are a **hand-kept list**, not live data. They show the listings marked "Accepts HoloFuel" in [Decent Directory](https://directory.holoventures.io/), and what each listing page says HoloFuel pays for. When you update them, check every listing and change the "List checked" date.
