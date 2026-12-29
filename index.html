@@ -5,7 +5,17 @@
   <meta name="theme-color" content="#0b1020">
   <meta name="description" content="Unofficial, community-made HOT to Unyt Ethereum bridge tracking dashboard. Not affiliated with Holo or Unyt.">
   <title>Unofficial Community Tracker — HOLO / Unyt Bridge</title>
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://conortttttt.github.io/holo-unyt-tracker/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://conortttttt.github.io/holo-unyt-tracker/">
+  <meta property="og:title" content="HOLO Bridge Tracker (unofficial)">
+  <meta property="og:description" content="How much HOT is locked in the Ethereum bridge to Unyt, and how many wallets have used it. Made by a community member.">
+  <meta property="og:image" content="https://conortttttt.github.io/holo-unyt-tracker/social-card.png">
+  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="HOLO Bridge Tracker, an unofficial community dashboard">
+  <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
   <div class="glow"></div>
@@ -25,12 +35,13 @@
     <section class="activity" aria-label="Recent activity" id="activity" hidden>
       <p id="activity-last"></p>
       <p id="activity-trend"></p>
+      <p id="activity-early"></p>
     </section>
 
     <section class="cards" aria-label="Bridge statistics">
       <div class="card primary"><h2 class="label">Currently locked</h2><div class="value"><span id="locked">—</span> <small>HOT</small></div><p class="unit" id="locked-exact">Waiting for data</p></div>
       <div class="card"><h2 class="label">Share of all HOT</h2><div class="value" id="bridged-percent">—</div><p class="unit" id="supply-ratio">Waiting for data</p></div>
-      <div class="card"><h2 class="label">Wallets that locked HOT</h2><div class="value" id="unique-wallets">—</div><p class="unit"><span id="lock-count">—</span> deposits in total</p></div>
+      <div class="card"><h2 class="label">Unique locking wallets</h2><div class="value" id="unique-wallets">—</div><p class="unit"><span id="lock-count">—</span> deposits in total</p></div>
       <div class="card"><h2 class="label">Last 7 days</h2><div class="value"><span id="week-hot">—</span> <small>HOT in</small></div><p class="unit" id="week-wallets">Waiting for data</p></div>
     </section>
 
@@ -45,14 +56,24 @@
       <p>Released: <b id="estimated-claimed">—</b> HOT in claims (estimated) and <b id="admin-withdrawn">—</b> HOT in emergency admin releases.</p>
     </section>
 
-    <div class="charts">
-      <section class="panel"><h2>HOT bridged in over time</h2><p class="sub">Running total of deposits. Releases are not subtracted.</p><div class="chartbox"><canvas id="chart" role="img" aria-label="Running total of HOT deposits"></canvas><div id="emptychart" class="empty">Waiting for data</div></div></section>
-      <section class="panel"><h2>Wallets over time</h2><p class="sub">Running total of different wallets that locked HOT.</p><div class="chartbox"><canvas id="wallet-chart" role="img" aria-label="Running total of wallets"></canvas><div id="empty-wallet-chart" class="empty">Waiting for data</div></div></section>
+    <div class="toolbar">
+      <div class="segments" id="range" role="group" aria-label="Chart period"><button type="button" data-value="7" aria-pressed="false">7 days</button><button type="button" data-value="30" aria-pressed="false">30 days</button><button type="button" data-value="all" aria-pressed="true">All</button></div>
+      <div class="segments" id="view" role="group" aria-label="Chart view"><button type="button" data-value="total" aria-pressed="true">Running total</button><button type="button" data-value="daily" aria-pressed="false">Daily</button></div>
     </div>
+    <div class="charts">
+      <section class="panel"><h2 id="chart-title">HOT bridged in over time</h2><p class="sub" id="chart-sub">Running total of deposits. Releases are not subtracted.</p><div class="chartbox"><canvas id="chart" role="img" tabindex="0" aria-label="HOT bridged in over time"></canvas><div class="tip" id="chart-tip" role="status" hidden></div><div id="chart-empty" class="empty">Waiting for data</div></div></section>
+      <section class="panel"><h2 id="wallet-chart-title">Unique locking wallets over time</h2><p class="sub" id="wallet-chart-sub">Running total. Each wallet is counted once.</p><div class="chartbox"><canvas id="wallet-chart" role="img" tabindex="0" aria-label="Unique locking wallets over time"></canvas><div class="tip" id="wallet-chart-tip" role="status" hidden></div><div id="wallet-chart-empty" class="empty">Waiting for data</div></div></section>
+    </div>
+    <details class="panel">
+      <summary>Chart data as a table</summary>
+      <div class="scroll" tabindex="0" role="region" aria-label="Chart data"><table class="data"><caption>Days with at least one deposit (UTC)</caption><thead><tr><th scope="col">Date</th><th scope="col">HOT in</th><th scope="col">Total HOT in</th><th scope="col">New wallets</th><th scope="col">Total wallets</th></tr></thead><tbody id="chart-data"></tbody></table></div>
+    </details>
 
     <section class="panel">
-      <h2>Recent deposits and admin releases</h2><p class="sub">Individual claims can't be listed. Times are in UTC.</p>
-      <table role="table"><thead role="rowgroup"><tr role="row"><th role="columnheader">Type</th><th role="columnheader">Amount (HOT)</th><th role="columnheader">Date</th><th role="columnheader">Transaction</th></tr></thead><tbody id="transactions" role="rowgroup"><tr role="row"><td role="cell" colspan="4" class="emptycell">Waiting for data…</td></tr></tbody></table>
+      <div class="heading"><div><h2>Deposits and admin releases</h2><p class="sub" id="events-sub">Individual claims can't be listed. Times are in UTC.</p></div>
+      <div class="segments" id="sort" role="group" aria-label="Sort events"><button type="button" data-value="newest" aria-pressed="true">Newest</button><button type="button" data-value="largest" aria-pressed="false">Largest</button></div></div>
+      <table class="events" role="table"><thead role="rowgroup"><tr role="row"><th role="columnheader">Type</th><th role="columnheader">Amount (HOT)</th><th role="columnheader">When</th><th role="columnheader">Wallet</th><th role="columnheader">Transaction</th></tr></thead><tbody id="transactions" role="rowgroup"><tr role="row"><td role="cell" colspan="5" class="emptycell">Waiting for data…</td></tr></tbody></table>
+      <button type="button" class="more" id="more" hidden>Show more</button>
     </section>
 
     <details class="panel method">
@@ -60,14 +81,18 @@
       <dl>
         <dt>Currently locked</dt><dd>The bridge's Raindex vault balance, read from <code>vaultBalance()</code> on Ethereum.</dd>
         <dt>Share of all HOT</dt><dd>The locked amount divided by the token's on-chain <code>totalSupply()</code> (<span id="supply-total">—</span> HOT). This is total supply, not circulating supply.</dd>
-        <dt>Wallets and deposits</dt><dd>Different sender addresses, and the number of deposits, in the bridge's verified <code>Lock</code> events. One person can use several wallets, and some may be smart contracts. They are not verified Unyt accounts.</dd>
+        <dt>Unique locking wallets</dt><dd>Different sender addresses, and the number of deposits, in the bridge's verified <code>Lock</code> events. One person can use several wallets, and some may be smart contracts. They are not verified Unyt accounts.</dd>
         <dt>Last 7 days</dt><dd>The seven UTC calendar days ending on the day of the last data update. A new wallet is one making its first ever deposit. The 30-day comparison is counted the same way.</dd>
         <dt>Released</dt><dd>Total deposits minus the current vault balance. Admin releases come from <code>AdminWithdraw</code> events. The remainder is an <strong>estimate</strong> of claims, not a verified list. The updater refuses to publish figures that don't add up.</dd>
         <dt>Limits</dt><dd>Data comes from Etherscan, about every 30 minutes, though updates can be delayed. Readings are not taken at one exact moment, so activity in progress can briefly cause small differences. Ethereum data can't confirm that HOT was credited, collected or swapped for HoloFuel on Unyt.</dd>
       </dl>
     </details>
 
-    <footer>Bridge <a target="_blank" rel="noopener" href="https://etherscan.io/address/0x8334c5f8fdb1200d80210c9ccc314664b51a0bcd">0x8334…0bcd</a> · HOT token <a target="_blank" rel="noopener" href="https://etherscan.io/token/0x6c6ee5e31d828de241282b9606c8e98ea48526e2">0x6c6e…26e2</a></footer>
-  </main><script src="script.js?v=4" defer></script>
+    <footer>
+      <div class="address"><span>Bridge contract</span><a target="_blank" rel="noopener" href="https://etherscan.io/address/0x8334c5f8fdb1200d80210c9ccc314664b51a0bcd">0x8334c5f8fdb1200d80210c9ccc314664b51a0bcd</a><button type="button" data-copy="0x8334c5f8fdb1200d80210c9ccc314664b51a0bcd" aria-label="Copy bridge contract address">Copy</button></div>
+      <div class="address"><span>HOT token contract</span><a target="_blank" rel="noopener" href="https://etherscan.io/token/0x6c6ee5e31d828de241282b9606c8e98ea48526e2">0x6c6ee5e31d828de241282b9606c8e98ea48526e2</a><button type="button" data-copy="0x6c6ee5e31d828de241282b9606c8e98ea48526e2" aria-label="Copy HOT token contract address">Copy</button></div>
+      <p id="copy-status" class="sr" role="status"></p>
+    </footer>
+  </main><script src="script.js?v=5" defer></script>
 </body>
 </html>

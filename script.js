@@ -32,10 +32,14 @@ function timeAgo(date) {
   return plural(Math.floor(minutes / 1440), 'day') + ' ago';
 }
 
+const dayStart = t => Math.floor(t / DAY) * DAY;
+const dayLabel = (t, year) => new Date(t).toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: year ? 'numeric' : undefined, timeZone: 'UTC'});
+const shortHex = s => s.slice(0, 6) + '…' + s.slice(-4);
+
 // Sum a daily series over `days` UTC calendar days, ending `skip` days before
 // the day of the last sync.
 function sumDays(points, key, syncTime, days, skip = 0) {
-  const end = Math.floor(syncTime / DAY) * DAY - skip * DAY;
+  const end = dayStart(syncTime) - skip * DAY;
   return (points || []).reduce((sum, p) => {
     const t = Date.parse(p.date);
     return t <= end && t > end - days * DAY ? sum + Number(p[key]) : sum;
@@ -48,71 +52,171 @@ function axisStep(max) {
   return Math.max(1, [1, 2, 2.5, 5, 10].find(m => m * power >= rough) * power);
 }
 
-function plotChart(canvasId, emptyId, points, key, color, endTime) {
-  const canvas = $(canvasId), empty = $(emptyId), parent = canvas.parentElement;
-  const data = (points || []).map(p => ({t: Date.parse(p.date), v: Number(p[key])}))
-    .filter(p => Number.isFinite(p.t) && Number.isFinite(p.v));
-  empty.style.display = data.length ? 'none' : 'flex';
+const CHARTS = [
+  {id: 'chart', series: 'timeline', total: 'cumulativeDeposited', added: 'deposited', color: '#5ce1c0', unit: () => 'HOT',
+    title: {total: 'HOT bridged in over time', daily: 'HOT bridged in per day'},
+    sub: {total: 'Running total of deposits. Releases are not subtracted.', daily: 'Deposits on each UTC day.'}},
+  {id: 'wallet-chart', series: 'walletTimeline', total: 'uniqueWallets', added: 'newWallets', color: '#84b6ff', unit: n => n === 1 ? 'wallet' : 'wallets',
+    title: {total: 'Unique locking wallets over time', daily: 'New unique locking wallets per day'},
+    sub: {total: 'Running total. Each wallet is counted once.', daily: 'Wallets making their first ever deposit on each UTC day.'}}
+];
+const chartState = {range: 'all', view: 'total'};
+
+// One entry per UTC day up to the last sync, so quiet days take up space too.
+function dailySeries(data, chart) {
+  const byDay = new Map((data[chart.series] || []).map(p => [Date.parse(p.date), p]));
+  const days = [...byDay.keys()].filter(Number.isFinite);
+  if (!days.length) return [];
+  const end = Math.max(dayStart(Date.parse(data.updatedAt)), ...days), series = [];
+  let total = 0;
+  for (let t = Math.min(...days); t <= end; t += DAY) {
+    const p = byDay.get(t);
+    if (p) total = Number(p[chart.total]);
+    series.push({t, total, added: p ? Number(p[chart.added]) : 0});
+  }
+  return chartState.range === 'all' ? series : series.slice(-Number(chartState.range));
+}
+
+function plotChart(chart) {
+  const canvas = $(chart.id), parent = canvas.parentElement, daily = chartState.view === 'daily';
+  const data = current ? dailySeries(current, chart) : [];
+  $(chart.id + '-title').textContent = chart.title[chartState.view];
+  $(chart.id + '-sub').textContent = chart.sub[chartState.view];
+  $(chart.id + '-empty').style.display = data.length ? 'none' : 'flex';
   const w = parent.clientWidth, h = parent.clientHeight, dpr = window.devicePixelRatio || 1;
   if (!data.length || w <= 0 || h <= 0) return;
+  if (chart.active >= data.length) chart.active = null;
   canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
   const c = canvas.getContext('2d'); c.scale(dpr, dpr);
 
-  const last = data[data.length - 1], start = data[0].t;
-  const end = Math.max(endTime, last.t, start + DAY);
-  const step = axisStep(last.v), top = Math.max(step, Math.ceil(last.v / step) * step);
-  const pad = {l: 48, r: 14, t: 12, b: 30}, W = w - pad.l - pad.r, H = h - pad.t - pad.b;
-  // Horizontal position is real elapsed time, so quiet spells look quiet.
-  const x = t => pad.l + (t - start) / (end - start) * W;
+  const value = p => daily ? p.added : p.total;
+  const max = Math.max(...data.map(value)), step = axisStep(max), top = Math.max(step, Math.ceil(max / step) * step);
+  const pad = {l: 48, r: 14, t: 12, b: 30}, W = w - pad.l - pad.r, H = h - pad.t - pad.b, slot = W / data.length;
+  const x = i => pad.l + i * slot;
   const y = v => pad.t + H - v / top * H;
+  chart.geometry = {data, left: pad.l, slot, width: w, top: y, value};
 
   c.font = '12px system-ui'; c.textAlign = 'right'; c.textBaseline = 'middle'; c.lineWidth = 1;
   for (let v = 0; v <= top + step / 2; v += step) {
     c.strokeStyle = '#ffffff14'; c.beginPath(); c.moveTo(pad.l, y(v)); c.lineTo(w - pad.r, y(v)); c.stroke();
     c.fillStyle = '#a3b3cc'; c.fillText(compact(v), pad.l - 9, y(v));
   }
+  const active = chart.active;
+  if (active != null) { c.fillStyle = '#ffffff12'; c.fillRect(x(active), pad.t, slot, H); }
 
-  // Totals only change on days with deposits, so step between them.
-  const line = () => {
-    c.beginPath(); c.moveTo(x(start), y(0));
-    let previous = 0;
-    for (const p of data) { c.lineTo(x(p.t), y(previous)); c.lineTo(x(p.t), y(p.v)); previous = p.v; }
-    c.lineTo(x(end), y(previous));
-  };
-  const gradient = c.createLinearGradient(0, pad.t, 0, h - pad.b);
-  gradient.addColorStop(0, color + '44'); gradient.addColorStop(1, color + '00');
-  line(); c.lineTo(x(end), y(0)); c.closePath(); c.fillStyle = gradient; c.fill();
-  line(); c.strokeStyle = color; c.lineWidth = 2.5; c.lineJoin = 'round'; c.stroke();
-
-  const dayLabel = t => new Date(t).toLocaleDateString('en-GB', {day: 'numeric', month: 'short', timeZone: 'UTC'});
-  const spanDays = Math.floor(end / DAY) - Math.floor(start / DAY);
-  const ticks = Math.min(spanDays, W > 380 ? 4 : 3);
-  c.fillStyle = '#a3b3cc'; c.textBaseline = 'bottom';
-  for (let i = 0; i <= ticks; i++) {
-    const t = i === ticks ? end : start + Math.round(spanDays * i / ticks) * DAY;
-    c.textAlign = i === 0 ? 'left' : i === ticks ? 'right' : 'center';
-    c.fillText(dayLabel(t), x(t), h - 4);
+  if (daily) {
+    const gap = slot > 6 ? 2 : slot > 3 ? 1 : 0, barWidth = Math.min(slot - gap, 24);
+    data.forEach((p, i) => {
+      if (!p.added) return;
+      // Keep small days visible next to very large ones.
+      const height = Math.max(2, y(0) - y(p.added)), radius = Math.min(4, barWidth / 2, height);
+      c.fillStyle = active == null || active === i ? chart.color : chart.color + '80';
+      c.beginPath(); c.roundRect(x(i) + (slot - barWidth) / 2, y(0) - height, barWidth, height, [radius, radius, 0, 0]); c.fill();
+    });
+  } else {
+    // Totals only change on days with deposits, so step between them.
+    const line = () => {
+      c.beginPath(); c.moveTo(x(0), y(data[0].total - data[0].added));
+      data.forEach((p, i) => { c.lineTo(x(i), y(p.total)); c.lineTo(x(i + 1), y(p.total)); });
+    };
+    const gradient = c.createLinearGradient(0, pad.t, 0, h - pad.b);
+    gradient.addColorStop(0, chart.color + '44'); gradient.addColorStop(1, chart.color + '00');
+    line(); c.lineTo(x(data.length), y(0)); c.lineTo(x(0), y(0)); c.closePath(); c.fillStyle = gradient; c.fill();
+    line(); c.strokeStyle = chart.color; c.lineWidth = 2; c.lineJoin = 'round'; c.stroke();
+    if (active != null) {
+      c.beginPath(); c.arc(x(active + .5), y(data[active].total), 5, 0, Math.PI * 2);
+      c.fillStyle = chart.color; c.fill(); c.strokeStyle = '#121c30'; c.lineWidth = 2; c.stroke();
+    }
   }
-  canvas.setAttribute('aria-label', `${canvas.closest('section').querySelector('h2').textContent}: ${formatHOT(last.v)} as of ${dayLabel(end)}, starting ${dayLabel(start)}`);
+
+  const ticks = Math.min(data.length - 1, W > 380 ? 4 : 3);
+  c.fillStyle = '#a3b3cc'; c.textBaseline = 'bottom';
+  for (let k = 0; k <= ticks; k++) {
+    const i = ticks ? Math.round((data.length - 1) * k / ticks) : 0;
+    c.textAlign = k === 0 ? 'left' : k === ticks ? 'right' : 'center';
+    c.fillText(dayLabel(data[i].t), k === 0 ? pad.l : k === ticks ? w - pad.r : x(i + .5), h - 4);
+  }
+  const last = data[data.length - 1], added = data.reduce((sum, p) => sum + p.added, 0), summary = daily ? added : last.total;
+  canvas.setAttribute('aria-label', `${chart.title[chartState.view]}, ${dayLabel(data[0].t)} to ${dayLabel(last.t)}. ` +
+    `${daily ? 'Total for the period' : 'Latest total'}: ${formatHOT(summary)} ${chart.unit(summary)}. Use the left and right arrow keys to read each day.`);
+}
+
+function selectDay(chart, index) {
+  const tip = $(chart.id + '-tip'), g = chart.geometry;
+  chart.active = g && index != null ? Math.min(g.data.length - 1, Math.max(0, index)) : null;
+  plotChart(chart);
+  tip.hidden = chart.active == null;
+  if (tip.hidden) return;
+  const p = g.data[chart.active], line = (value, label) => {
+    const row = document.createElement('span'), strong = document.createElement('b');
+    strong.textContent = value; row.append(strong, ' ' + label); return row;
+  };
+  const date = document.createElement('span');
+  date.textContent = dayLabel(p.t, true);
+  tip.replaceChildren(date, line(formatHOT(p.total), chart.unit(p.total) + ' in total'), line('+' + formatHOT(p.added), 'that day'));
+  const middle = g.left + (chart.active + .5) * g.slot, width = tip.offsetWidth;
+  // Sit beside the selected day, on whichever side has room.
+  const right = middle + 14 + width <= g.width;
+  tip.style.left = Math.max(0, right ? middle + 14 : middle - 14 - width) + 'px';
+}
+
+function setUpCharts() {
+  for (const chart of CHARTS) {
+    const canvas = $(chart.id);
+    const pick = event => {
+      if (!chart.geometry) return;
+      const index = Math.floor((event.clientX - canvas.getBoundingClientRect().left - chart.geometry.left) / chart.geometry.slot);
+      if (index !== chart.active) selectDay(chart, index);
+    };
+    canvas.addEventListener('pointerdown', pick);
+    canvas.addEventListener('pointermove', pick);
+    // On touch the value stays up after the finger lifts, until a tap elsewhere.
+    canvas.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') selectDay(chart, null); });
+    canvas.addEventListener('blur', () => selectDay(chart, null));
+    canvas.addEventListener('keydown', event => {
+      if (!chart.geometry) return;
+      const last = chart.geometry.data.length - 1, at = chart.active;
+      const next = {ArrowLeft: at == null ? last : at - 1, ArrowRight: at == null ? 0 : at + 1, Home: 0, End: last}[event.key];
+      if (event.key === 'Escape') selectDay(chart, null);
+      else if (next != null) { event.preventDefault(); selectDay(chart, next); }
+    });
+    document.addEventListener('pointerdown', event => { if (event.target !== canvas && chart.active != null) selectDay(chart, null); });
+  }
+}
+
+function setUpChoice(id, onChange) {
+  $(id).addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    for (const b of $(id).children) b.setAttribute('aria-pressed', String(b === button));
+    onChange(button.dataset.value);
+  });
+}
+
+function showChartData(data) {
+  const wallets = new Map((data.walletTimeline || []).map(p => [p.date, p]));
+  $('chart-data').innerHTML = (data.timeline || []).map(p => {
+    const wallet = wallets.get(p.date) || {};
+    return `<tr><th scope="row">${escapeText(dayLabel(Date.parse(p.date), true))}</th><td>${formatHOT(p.deposited)}</td><td>${formatHOT(p.cumulativeDeposited)}</td><td>${intFmt(wallet.newWallets)}</td><td>${intFmt(wallet.uniqueWallets)}</td></tr>`;
+  }).reverse().join('');
 }
 
 // Read the public repository directly: GITHUB_TOKEN data commits do not
 // trigger GitHub Pages branch builds, so the published site's local JSON
 // can remain older than the data stored on the main branch.
-const PUBLIC_DATA_URL = 'https://raw.githubusercontent.com/ConorTttttt/holo-unyt-tracker/main/data/bridge.json';
-async function fetchLatestBridgeData(){
-  const urls = [PUBLIC_DATA_URL, 'data/bridge.json'];
+const DATA_URLS = ['https://raw.githubusercontent.com/ConorTttttt/holo-unyt-tracker/main/data/', 'data/'];
+async function fetchData(file, isValid) {
   let lastError;
-  for(const url of urls){
+  for (const base of DATA_URLS) {
     try {
-      const res = await fetch(url + '?t=' + Date.now(), {cache: 'no-store'});
-      if(!res.ok) throw new Error('Data request failed: ' + res.status);
+      const res = await fetch(base + file + '?t=' + Date.now(), {cache: 'no-store'});
+      if (!res.ok) throw new Error('Data request failed: ' + res.status);
       const data = await res.json();
-      if(data.schemaVersion !== 2) throw new Error('Unexpected data format');
+      if (!isValid(data)) throw new Error('Unexpected data format');
       return data;
-    } catch(error) { lastError = error; }
+    } catch (error) { lastError = error; }
   }
-  throw lastError || new Error('Could not load bridge data');
+  throw lastError;
 }
 
 let current = null, refreshFailed = false;
@@ -146,20 +250,64 @@ function showActivity(data, syncTime) {
   const recent = sumDays(data.timeline, 'deposited', syncTime, 30);
   const before = sumDays(data.timeline, 'deposited', syncTime, 30, 30);
   // Only compare once the bridge has existed for both full periods.
-  const comparable = Date.parse(data.timeline?.[0]?.date) <= Math.floor(syncTime / DAY) * DAY - 59 * DAY;
+  const comparable = Date.parse(data.timeline?.[0]?.date) <= dayStart(syncTime) - 59 * DAY;
   $('activity-trend').textContent = `${compact(recent)} HOT bridged in over the last 30 days` +
     (comparable ? `, compared with ${compact(before)} in the 30 days before.` : '.');
+
+  // Once the bridge is over 30 days old, show how much arrived at the start.
+  const first = Date.parse(data.timeline?.[0]?.date), cutoff = first + 10 * DAY, total = Number(data.totalDeposited);
+  const early = (data.timeline || []).filter(p => Date.parse(p.date) <= cutoff).pop();
+  $('activity-early').textContent = early && total > 0 && syncTime - first > 30 * DAY
+    ? `${Math.round(Number(early.cumulativeDeposited) / total * 100)}% of all HOT bridged in so far had arrived by ${dayLabel(cutoff)}.` : '';
 }
 
-function showEvents(data) {
-  const rows = (data.recentTransactions || []).map(tx => {
-    const incoming = tx.direction === 'in', hash = String(tx.hash || '');
-    if (!incoming && tx.direction !== 'admin') return '';
-    if (!/^0x[a-fA-F0-9]{64}$/.test(hash)) return '';
-    const date = new Date(tx.date).toLocaleString('en-GB', {timeZone: 'UTC', dateStyle: 'medium', timeStyle: 'short'});
-    return `<tr role="row"><td role="cell" class="${incoming ? 'incoming' : 'outgoing'}">${incoming ? '↓ Deposit' : '↑ Admin release'}</td><td role="cell"><b>${formatHOT(tx.amount)}</b></td><td role="cell">${escapeText(date)}</td><td role="cell"><a class="hash" target="_blank" rel="noopener" href="https://etherscan.io/tx/${hash}">${hash.slice(0, 8)}…${hash.slice(-4)} ↗</a></td></tr>`;
-  }).join('');
-  $('transactions').innerHTML = rows || '<tr role="row"><td role="cell" colspan="4" class="emptycell">No deposits or admin releases yet.</td></tr>';
+const FIRST_ROWS = 8, MORE_ROWS = 20;
+const eventsState = {sort: 'newest', shown: FIRST_ROWS, all: null, loadedFor: null};
+
+// The full history lives in its own file; bridge.json only has the latest 20.
+async function loadAllEvents() {
+  if (!current || eventsState.loadedFor === current.updatedAt) return;
+  const version = current.updatedAt;
+  try {
+    const file = await fetchData('events.json', d => Array.isArray(d.events));
+    eventsState.all = file.events.map(e => ({
+      hash: e.hash, direction: e.type === 'lock' ? 'in' : 'admin', amount: Number(e.amountRaw) / 1e18,
+      date: Number(e.timestamp) * 1000, counterparty: e.sender || e.recipient, order: [e.blockNumber, e.logIndex]
+    })).sort((a, b) => b.order[0] - a.order[0] || b.order[1] - a.order[1]);
+    eventsState.loadedFor = version;
+    showEvents();
+  } catch (error) { console.error(error); }
+}
+
+function showEvents() {
+  if (!current) return;
+  const latest = current.recentTransactions || [];
+  // Fall back to the latest 20 if the full history is missing or behind.
+  const complete = eventsState.all && eventsState.all.length >= (current.trackedEvents || 0);
+  const events = (complete ? eventsState.all : latest).filter(tx =>
+    (tx.direction === 'in' || tx.direction === 'admin') && /^0x[a-fA-F0-9]{64}$/.test(tx.hash));
+  const sorted = eventsState.sort === 'largest' ? [...events].sort((a, b) => Number(b.amount) - Number(a.amount)) : events;
+  const partial = !complete && (current.trackedEvents || 0) > events.length;
+  $('events-sub').textContent = (partial ? `Showing the latest ${events.length} only. ` : '') + "Individual claims can't be listed. Times are in UTC.";
+  const link = (kind, hex) => `<a class="hash" target="_blank" rel="noopener" href="https://etherscan.io/${kind}/${hex}">${shortHex(hex)} ↗</a>`;
+  $('transactions').innerHTML = sorted.slice(0, eventsState.shown).map(tx => {
+    const incoming = tx.direction === 'in', date = new Date(tx.date), wallet = String(tx.counterparty || '');
+    const exact = date.toLocaleString('en-GB', {timeZone: 'UTC', dateStyle: 'medium', timeStyle: 'short'});
+    return `<tr role="row"><td role="cell" class="${incoming ? 'incoming' : 'outgoing'}">${incoming ? '↓ Deposit' : '↑ Admin release'}</td><td role="cell"><b>${formatHOT(tx.amount)}</b></td><td role="cell">${escapeText(timeAgo(date))} <small>${escapeText(exact)}</small></td><td role="cell"><span class="tag">${incoming ? 'From' : 'To'} </span>${/^0x[a-fA-F0-9]{40}$/.test(wallet) ? link('address', wallet) : '—'}</td><td role="cell"><span class="tag">Tx </span>${link('tx', tx.hash)}</td></tr>`;
+  }).join('') || '<tr role="row"><td role="cell" colspan="5" class="emptycell">No deposits or admin releases yet.</td></tr>';
+  const left = sorted.length - eventsState.shown;
+  $('more').hidden = left <= 0;
+  $('more').textContent = `Show ${Math.min(left, MORE_ROWS)} more (${left} left)`;
+}
+
+function setUpCopy() {
+  for (const button of document.querySelectorAll('[data-copy]')) button.addEventListener('click', async () => {
+    let message = 'Copied';
+    try { await navigator.clipboard.writeText(button.dataset.copy); } catch { message = "Can't copy"; }
+    button.textContent = message;
+    $('copy-status').textContent = message === 'Copied' ? 'Address copied' : "Can't copy. Select the address instead.";
+    setTimeout(() => { button.textContent = 'Copy'; $('copy-status').textContent = ''; }, 2000);
+  });
 }
 
 function render() {
@@ -187,24 +335,23 @@ function render() {
   $('admin-withdrawn').textContent = formatHOT(data.adminWithdrawn);
 
   showActivity(data, syncTime);
-  showEvents(data);
+  showEvents();
+  showChartData(data);
   drawCharts();
 }
 
 function drawCharts() {
-  if (!current) return;
-  const syncTime = Date.parse(current.updatedAt);
-  plotChart('chart', 'emptychart', current.timeline, 'cumulativeDeposited', '#5ce1c0', syncTime);
-  plotChart('wallet-chart', 'empty-wallet-chart', current.walletTimeline, 'uniqueWallets', '#84b6ff', syncTime);
+  // Redrawing at a new size or period clears any selected day.
+  for (const chart of CHARTS) selectDay(chart, null);
 }
 
 async function load() {
   try {
-    const data = await fetchLatestBridgeData();
+    const data = await fetchData('bridge.json', d => d.schemaVersion === 2);
     // The bundled fallback file can be older than what is already on screen.
     const older = current && !(Date.parse(data.updatedAt) >= Date.parse(current.updatedAt));
     refreshFailed = Boolean(older);
-    if (data.updatedAt && !older) { current = data; render(); }
+    if (data.updatedAt && !older) { current = data; render(); loadAllEvents(); }
   } catch (error) {
     refreshFailed = true;
     console.error(error);
@@ -212,6 +359,18 @@ async function load() {
   showStatus();
 }
 
+setUpCharts();
+setUpCopy();
+setUpChoice('range', value => { chartState.range = value; drawCharts(); });
+setUpChoice('view', value => { chartState.view = value; drawCharts(); });
+setUpChoice('sort', value => { eventsState.sort = value; eventsState.shown = FIRST_ROWS; showEvents(); });
+$('more').addEventListener('click', () => {
+  const firstNew = eventsState.shown;
+  eventsState.shown += MORE_ROWS;
+  showEvents();
+  // Keep keyboard focus in place once the button disappears.
+  if ($('more').hidden) $('transactions').rows[firstNew]?.querySelector('a')?.focus({preventScroll: true});
+});
 load();
 window.addEventListener('resize', drawCharts);
 // Keep an open dashboard fresh even when GitHub Pages is not rebuilt.
