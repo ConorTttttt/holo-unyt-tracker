@@ -56,6 +56,19 @@
       <p>Released: <b id="estimated-claimed">—</b> HOT in claims (estimated) and <b id="admin-withdrawn">—</b> HOT in emergency admin releases.</p>
     </section>
 
+    <div class="toolbar">
+      <div class="segments" id="range" role="group" aria-label="Chart period"><button type="button" data-value="7" aria-pressed="false">7 days</button><button type="button" data-value="30" aria-pressed="false">30 days</button><button type="button" data-value="all" aria-pressed="true">All</button></div>
+      <div class="segments" id="view" role="group" aria-label="Chart view"><button type="button" data-value="total" aria-pressed="true">Running total</button><button type="button" data-value="daily" aria-pressed="false">Daily</button></div>
+    </div>
+    <div class="charts">
+      <section class="panel"><h2 id="chart-title">HOT bridged in over time</h2><p class="sub" id="chart-sub">Running total of deposits. Releases are not subtracted.</p><div class="chartbox"><canvas id="chart" role="img" tabindex="0" aria-label="HOT bridged in over time"></canvas><div class="tip" id="chart-tip" role="status" hidden></div><div id="chart-empty" class="empty">Waiting for data</div></div></section>
+      <section class="panel"><h2 id="wallet-chart-title">Unique locking wallets over time</h2><p class="sub" id="wallet-chart-sub">Running total. Each wallet is counted once.</p><div class="chartbox"><canvas id="wallet-chart" role="img" tabindex="0" aria-label="Unique locking wallets over time"></canvas><div class="tip" id="wallet-chart-tip" role="status" hidden></div><div id="wallet-chart-empty" class="empty">Waiting for data</div></div></section>
+    </div>
+    <details class="panel">
+      <summary>Chart data as a table</summary>
+      <div class="scroll" tabindex="0" role="region" aria-label="Chart data"><table class="data"><caption>Days with at least one deposit (UTC)</caption><thead><tr><th scope="col">Date</th><th scope="col">HOT in</th><th scope="col">Total HOT in</th><th scope="col">New wallets</th><th scope="col">Total wallets</th></tr></thead><tbody id="chart-data"></tbody></table></div>
+    </details>
+
     <section class="panel spend" aria-labelledby="spend-title">
       <div class="heading"><div><h2 id="spend-title">Where can I spend HoloFuel?</h2><p class="sub">Places marked as accepting HoloFuel in Decent Directory by Holo Ventures.</p></div>
       <div class="arrows"><button type="button" id="spend-prev" aria-label="Previous places">←</button><button type="button" id="spend-next" aria-label="Next places">→</button></div></div>
@@ -70,19 +83,6 @@
       </ul>
       <p class="sub">List checked 29 Dec 2026. These are separate projects, not run or endorsed by this tracker. <a href="https://directory.holoventures.io/" target="_blank" rel="noopener">Browse the full directory ↗</a></p>
     </section>
-
-    <div class="toolbar">
-      <div class="segments" id="range" role="group" aria-label="Chart period"><button type="button" data-value="7" aria-pressed="false">7 days</button><button type="button" data-value="30" aria-pressed="false">30 days</button><button type="button" data-value="all" aria-pressed="true">All</button></div>
-      <div class="segments" id="view" role="group" aria-label="Chart view"><button type="button" data-value="total" aria-pressed="true">Running total</button><button type="button" data-value="daily" aria-pressed="false">Daily</button></div>
-    </div>
-    <div class="charts">
-      <section class="panel"><h2 id="chart-title">HOT bridged in over time</h2><p class="sub" id="chart-sub">Running total of deposits. Releases are not subtracted.</p><div class="chartbox"><canvas id="chart" role="img" tabindex="0" aria-label="HOT bridged in over time"></canvas><div class="tip" id="chart-tip" role="status" hidden></div><div id="chart-empty" class="empty">Waiting for data</div></div></section>
-      <section class="panel"><h2 id="wallet-chart-title">Unique locking wallets over time</h2><p class="sub" id="wallet-chart-sub">Running total. Each wallet is counted once.</p><div class="chartbox"><canvas id="wallet-chart" role="img" tabindex="0" aria-label="Unique locking wallets over time"></canvas><div class="tip" id="wallet-chart-tip" role="status" hidden></div><div id="wallet-chart-empty" class="empty">Waiting for data</div></div></section>
-    </div>
-    <details class="panel">
-      <summary>Chart data as a table</summary>
-      <div class="scroll" tabindex="0" role="region" aria-label="Chart data"><table class="data"><caption>Days with at least one deposit (UTC)</caption><thead><tr><th scope="col">Date</th><th scope="col">HOT in</th><th scope="col">Total HOT in</th><th scope="col">New wallets</th><th scope="col">Total wallets</th></tr></thead><tbody id="chart-data"></tbody></table></div>
-    </details>
 
     <section class="panel">
       <div class="heading"><div><h2>Deposits and admin releases</h2><p class="sub" id="events-sub">Individual claims can't be listed. Times are in UTC.</p></div>
