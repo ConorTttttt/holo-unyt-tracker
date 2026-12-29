@@ -56,6 +56,11 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#5ce1c0,#76b8ff);color:
 canvas{display:block;width:100%;height:100%}
 .empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px}
 
+.spend{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:16px;padding:16px 22px;border:1px solid #327e6e;background:#12303a;border-radius:16px;color:var(--text);text-decoration:none}
+.spend:hover{color:var(--text);border-color:var(--accent)}
+.spend b{display:block;font-size:16px}
+.spend small{color:#bccbe0;font-size:13px}
+.spend .go{color:var(--accent);font-size:22px}
 .toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:22px}
 .segments{display:inline-flex;border:1px solid var(--border);background:var(--panel);border-radius:12px;padding:3px}
 button{font:600 13px/1.2 inherit;font-family:inherit;color:var(--muted);background:none;border:0;border-radius:9px;padding:0 14px;min-height:38px;cursor:pointer}
@@ -116,6 +121,7 @@ footer{padding:26px 0 44px;font-size:13px;color:var(--muted)}
   .equation div:first-child{grid-column:2}
   .equation b{font-size:16px;order:2}
   .equation i{font-size:18px}
+  .spend{margin-top:10px;padding:14px}
   .panel{margin-top:10px;padding:18px 14px}
   .chartbox{height:210px}
   /* Each event becomes a short block so nothing is cut off. */
