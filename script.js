@@ -53,10 +53,10 @@ function axisStep(max) {
 }
 
 const CHARTS = [
-  {id: 'chart', series: 'timeline', total: 'cumulativeDeposited', added: 'deposited', color: '#5ce1c0', unit: () => 'HOT',
+  {id: 'chart', series: 'timeline', total: 'cumulativeDeposited', added: 'deposited', color: '#5ce1c0', unit: () => 'HOT', none: 'No deposits',
     title: {total: 'HOT bridged in over time', daily: 'HOT bridged in per day'},
     sub: {total: 'Running total of deposits. Releases are not subtracted.', daily: 'Deposits on each UTC day.'}},
-  {id: 'wallet-chart', series: 'walletTimeline', total: 'uniqueWallets', added: 'newWallets', color: '#84b6ff', unit: n => n === 1 ? 'wallet' : 'wallets',
+  {id: 'wallet-chart', series: 'walletTimeline', total: 'uniqueWallets', added: 'newWallets', color: '#84b6ff', unit: n => n === 1 ? 'wallet' : 'wallets', none: 'No new wallets',
     title: {total: 'Unique locking wallets over time', daily: 'New unique locking wallets per day'},
     sub: {total: 'Running total. Each wallet is counted once.', daily: 'Wallets making their first ever deposit on each UTC day.'}}
 ];
@@ -82,11 +82,18 @@ function plotChart(chart) {
   const data = current ? dailySeries(current, chart) : [];
   $(chart.id + '-title').textContent = chart.title[chartState.view];
   $(chart.id + '-sub').textContent = chart.sub[chartState.view];
-  $(chart.id + '-empty').style.display = data.length ? 'none' : 'flex';
+  const quiet = daily && data.length > 0 && data.every(p => !p.added), empty = $(chart.id + '-empty');
+  empty.style.display = data.length && !quiet ? 'none' : 'flex';
   const w = parent.clientWidth, h = parent.clientHeight, dpr = window.devicePixelRatio || 1;
   if (!data.length || w <= 0 || h <= 0) return;
-  if (chart.active >= data.length) chart.active = null;
   canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+  if (quiet) {
+    // Resizing the canvas above also cleared it.
+    chart.geometry = null;
+    empty.textContent = `${chart.none} in these ${data.length} days`;
+    canvas.setAttribute('aria-label', empty.textContent);
+    return;
+  }
   const c = canvas.getContext('2d'); c.scale(dpr, dpr);
 
   const value = p => daily ? p.added : p.total;
@@ -129,12 +136,13 @@ function plotChart(chart) {
     }
   }
 
-  const ticks = Math.min(data.length - 1, W > 380 ? 4 : 3);
+  // Evenly spaced whole days, counted back so the latest day is always labelled.
+  const labelStep = Math.max(1, Math.ceil((data.length - 1) / (W > 380 ? 4 : 3)));
   c.fillStyle = '#a3b3cc'; c.textBaseline = 'bottom';
-  for (let k = 0; k <= ticks; k++) {
-    const i = ticks ? Math.round((data.length - 1) * k / ticks) : 0;
-    c.textAlign = k === 0 ? 'left' : k === ticks ? 'right' : 'center';
-    c.fillText(dayLabel(data[i].t), k === 0 ? pad.l : k === ticks ? w - pad.r : x(i + .5), h - 4);
+  for (let i = data.length - 1; i >= 0; i -= labelStep) {
+    const atEnd = i === data.length - 1;
+    c.textAlign = atEnd ? 'right' : 'center';
+    c.fillText(dayLabel(data[i].t), atEnd ? w - pad.r : x(i + .5), h - 4);
   }
   const last = data[data.length - 1], added = data.reduce((sum, p) => sum + p.added, 0), summary = daily ? added : last.total;
   canvas.setAttribute('aria-label', `${chart.title[chartState.view]}, ${dayLabel(data[0].t)} to ${dayLabel(last.t)}. ` +
@@ -145,6 +153,7 @@ function selectDay(chart, index) {
   const tip = $(chart.id + '-tip'), g = chart.geometry;
   chart.active = g && index != null ? Math.min(g.data.length - 1, Math.max(0, index)) : null;
   plotChart(chart);
+  chart.activeDay = chart.active == null ? null : g.data[chart.active].t;
   tip.hidden = chart.active == null;
   if (tip.hidden) return;
   const p = g.data[chart.active], line = (value, label) => {
@@ -209,7 +218,7 @@ async function fetchData(file, isValid) {
   let lastError;
   for (const base of DATA_URLS) {
     try {
-      const res = await fetch(base + file + '?t=' + Date.now(), {cache: 'no-store'});
+      const res = await fetch(base + file + '?t=' + Date.now(), {cache: 'no-store', signal: AbortSignal.timeout?.(8000)});
       if (!res.ok) throw new Error('Data request failed: ' + res.status);
       const data = await res.json();
       if (!isValid(data)) throw new Error('Unexpected data format');
@@ -235,6 +244,10 @@ function showStatus() {
     $('status').title = updated.toLocaleString('en-GB', {dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC'}) + ' UTC';
   }
   $('status').dataset.state = state;
+  $('retry').hidden = !refreshFailed;
+  $('retry').disabled = loading;
+  $('retry').textContent = loading ? 'Trying…' : 'Try again';
+  if (!current) for (const el of document.querySelectorAll('[data-wait]')) el.textContent = refreshFailed ? 'Data unavailable' : 'Waiting for data';
   // Avoid repeat screen-reader announcements when nothing changed.
   if ($('status-text').textContent !== text) $('status-text').textContent = text;
 }
@@ -288,13 +301,15 @@ function showEvents() {
     (tx.direction === 'in' || tx.direction === 'admin') && /^0x[a-fA-F0-9]{64}$/.test(tx.hash));
   const sorted = eventsState.sort === 'largest' ? [...events].sort((a, b) => Number(b.amount) - Number(a.amount)) : events;
   const partial = !complete && (current.trackedEvents || 0) > events.length;
-  $('events-sub').textContent = (partial ? `Showing the latest ${events.length} only. ` : '') + "Individual claims can't be listed. Times are in UTC.";
+  $('events-sub').textContent = (partial ? `Showing the latest ${events.length} only. ` : '') + "Claims aren't listed because they can only be estimated. Times are in UTC.";
   const link = (kind, hex) => `<a class="hash" target="_blank" rel="noopener" href="https://etherscan.io/${kind}/${hex}">${shortHex(hex)} ↗</a>`;
+  const focused = $('transactions').contains(document.activeElement) ? document.activeElement.href : null;
   $('transactions').innerHTML = sorted.slice(0, eventsState.shown).map(tx => {
     const incoming = tx.direction === 'in', date = new Date(tx.date), wallet = String(tx.counterparty || '');
     const exact = date.toLocaleString('en-GB', {timeZone: 'UTC', dateStyle: 'medium', timeStyle: 'short'});
     return `<tr role="row"><td role="cell" class="${incoming ? 'incoming' : 'outgoing'}">${incoming ? '↓ Deposit' : '↑ Admin release'}</td><td role="cell"><b>${formatHOT(tx.amount)}</b></td><td role="cell">${escapeText(timeAgo(date))} <small>${escapeText(exact)}</small></td><td role="cell"><span class="tag">${incoming ? 'From' : 'To'} </span>${/^0x[a-fA-F0-9]{40}$/.test(wallet) ? link('address', wallet) : '—'}</td><td role="cell"><span class="tag">Tx </span>${link('tx', tx.hash)}</td></tr>`;
   }).join('') || '<tr role="row"><td role="cell" colspan="5" class="emptycell">No deposits or admin releases yet.</td></tr>';
+  if (focused) [...$('transactions').querySelectorAll('a')].find(a => a.href === focused)?.focus({preventScroll: true});
   const left = sorted.length - eventsState.shown;
   $('more').hidden = left <= 0;
   $('more').textContent = `Show ${Math.min(left, MORE_ROWS)} more (${left} left)`;
@@ -356,25 +371,40 @@ function render() {
   showActivity(data, syncTime);
   showEvents();
   showChartData(data);
-  drawCharts();
+  drawCharts(true);
 }
 
-function drawCharts() {
-  // Redrawing at a new size or period clears any selected day.
-  for (const chart of CHARTS) selectDay(chart, null);
+function drawCharts(keepDay = false) {
+  for (const chart of CHARTS) {
+    const day = keepDay === true ? chart.activeDay : null;
+    selectDay(chart, null);
+    const index = day == null || !chart.geometry ? -1 : chart.geometry.data.findIndex(p => p.t === day);
+    if (index >= 0) selectDay(chart, index);
+  }
 }
 
+let loading = false;
 async function load() {
+  if (loading) return;
+  loading = true;
+  showStatus();
   try {
     const data = await fetchData('bridge.json', d => d.schemaVersion === 2);
     // The bundled fallback file can be older than what is already on screen.
     const older = current && !(Date.parse(data.updatedAt) >= Date.parse(current.updatedAt));
     refreshFailed = Boolean(older);
-    if (data.updatedAt && !older) { current = data; render(); loadAllEvents(); }
+    if (data.updatedAt && !older) {
+      // Leave the page alone when nothing changed, so readers keep their place.
+      const changed = data.updatedAt !== current?.updatedAt;
+      current = data;
+      if (changed) render();
+      loadAllEvents();
+    }
   } catch (error) {
     refreshFailed = true;
     console.error(error);
   }
+  loading = false;
   showStatus();
 }
 
@@ -392,7 +422,14 @@ $('more').addEventListener('click', () => {
   if ($('more').hidden) $('transactions').rows[firstNew]?.querySelector('a')?.focus({preventScroll: true});
 });
 load();
-window.addEventListener('resize', drawCharts);
+// Phones fire resize when the address bar hides; only a new width matters.
+let lastWidth = window.innerWidth;
+window.addEventListener('resize', () => {
+  if (window.innerWidth === lastWidth) return;
+  lastWidth = window.innerWidth;
+  drawCharts(true);
+});
+$('retry').addEventListener('click', load);
 // Keep an open dashboard fresh even when GitHub Pages is not rebuilt.
 setInterval(load, 5 * 60 * 1000);
 setInterval(showStatus, 60 * 1000);
