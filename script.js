@@ -319,22 +319,16 @@ function showEvents() {
 }
 
 function setUpPlaces() {
-  const list = $('places'), prev = $('spend-prev'), next = $('spend-next');
-  // Move by as many whole cards as fit on screen.
+  const list = $('places');
+  // Move by as many whole cards as fit on screen, and wrap round at either end.
   const move = direction => {
     const [first, second] = list.children, width = second.offsetLeft - first.offsetLeft;
-    list.scrollBy({left: direction * Math.max(1, Math.floor((list.clientWidth + 12) / width)) * width});
+    const end = list.scrollWidth - list.clientWidth, atEdge = direction > 0 ? list.scrollLeft >= end - 5 : list.scrollLeft <= 5;
+    if (atEdge) list.scrollTo({left: direction > 0 ? 0 : end});
+    else list.scrollBy({left: direction * Math.max(1, Math.floor((list.clientWidth + 12) / width)) * width});
   };
-  const update = () => {
-    const end = list.scrollWidth - list.clientWidth;
-    prev.disabled = list.scrollLeft <= 5;
-    next.disabled = list.scrollLeft >= end - 5;
-  };
-  prev.addEventListener('click', () => move(-1));
-  next.addEventListener('click', () => move(1));
-  list.addEventListener('scroll', update, {passive: true});
-  window.addEventListener('resize', update);
-  update();
+  $('spend-prev').addEventListener('click', () => move(-1));
+  $('spend-next').addEventListener('click', () => move(1));
 }
 
 function setUpCopy() {
