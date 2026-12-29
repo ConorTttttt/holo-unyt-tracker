@@ -7,7 +7,7 @@
   --lead:linear-gradient(140deg,#14493f,#13253a 80%);--lead-border:#327e6e;
   --tile:#12303a;--tile-border:#327e6e;--pressed:#2a3b58;--pressed-ink:var(--text);
   --tip:#1d2a44;--tip-border:#3b4d70;
-  --series-1:#5ce1c0;--series-2:#84b6ff;--grid:#ffffff14;
+  --series-1:#5ce1c0;--series-2:#84b6ff;--grid:#ffffff14;--area-top:44;--area-end:00;
   --in:#5ce1c0;--out:#ffb78c;--ok:#5ce1c0;--warn:#ffc46b;--bad:#ff9088
 }
 *{box-sizing:border-box;min-width:0}

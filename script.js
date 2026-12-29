@@ -130,7 +130,7 @@ function plotChart(chart) {
       data.forEach((p, i) => { c.lineTo(x(i), y(p.total)); c.lineTo(x(i + 1), y(p.total)); });
     };
     const gradient = c.createLinearGradient(0, pad.t, 0, h - pad.b);
-    gradient.addColorStop(0, color + '44'); gradient.addColorStop(1, color + '00');
+    gradient.addColorStop(0, color + token('--area-top')); gradient.addColorStop(1, color + token('--area-end'));
     line(); c.lineTo(x(data.length), y(0)); c.lineTo(x(0), y(0)); c.closePath(); c.fillStyle = gradient; c.fill();
     line(); c.strokeStyle = color; c.lineWidth = 2; c.lineJoin = 'round'; c.stroke();
     if (active != null) {
