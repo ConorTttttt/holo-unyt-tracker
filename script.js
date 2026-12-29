@@ -53,10 +53,10 @@ function axisStep(max) {
 }
 
 const CHARTS = [
-  {id: 'chart', series: 'timeline', total: 'cumulativeDeposited', added: 'deposited', color: '#5ce1c0', unit: () => 'HOT', none: 'No deposits',
+  {id: 'chart', series: 'timeline', total: 'cumulativeDeposited', added: 'deposited', color: '--series-1', unit: () => 'HOT', none: 'No deposits',
     title: {total: 'HOT bridged in over time', daily: 'HOT bridged in per day'},
     sub: {total: 'Running total of deposits. Releases are not subtracted.', daily: 'Deposits on each UTC day.'}},
-  {id: 'wallet-chart', series: 'walletTimeline', total: 'uniqueWallets', added: 'newWallets', color: '#84b6ff', unit: n => n === 1 ? 'wallet' : 'wallets', none: 'No new wallets',
+  {id: 'wallet-chart', series: 'walletTimeline', total: 'uniqueWallets', added: 'newWallets', color: '--series-2', unit: n => n === 1 ? 'wallet' : 'wallets', none: 'No new wallets',
     title: {total: 'Unique locking wallets over time', daily: 'New unique locking wallets per day'},
     sub: {total: 'Running total. Each wallet is counted once.', daily: 'Wallets making their first ever deposit on each UTC day.'}}
 ];
@@ -103,13 +103,15 @@ function plotChart(chart) {
   const y = v => pad.t + H - v / top * H;
   chart.geometry = {data, left: pad.l, slot, width: w, top: y, value};
 
-  c.font = '12px system-ui'; c.textAlign = 'right'; c.textBaseline = 'middle'; c.lineWidth = 1;
+  const css = getComputedStyle(canvas), token = name => css.getPropertyValue(name).trim();
+  const color = token(chart.color), ink = token('--muted'), grid = token('--grid');
+  c.font = '12px ' + css.fontFamily; c.textAlign = 'right'; c.textBaseline = 'middle'; c.lineWidth = 1;
   for (let v = 0; v <= top + step / 2; v += step) {
-    c.strokeStyle = '#ffffff14'; c.beginPath(); c.moveTo(pad.l, y(v)); c.lineTo(w - pad.r, y(v)); c.stroke();
-    c.fillStyle = '#a3b3cc'; c.fillText(compact(v), pad.l - 9, y(v));
+    c.strokeStyle = grid; c.beginPath(); c.moveTo(pad.l, y(v)); c.lineTo(w - pad.r, y(v)); c.stroke();
+    c.fillStyle = ink; c.fillText(compact(v), pad.l - 9, y(v));
   }
   const active = chart.active;
-  if (active != null) { c.fillStyle = '#ffffff12'; c.fillRect(x(active), pad.t, slot, H); }
+  if (active != null) { c.fillStyle = grid; c.fillRect(x(active), pad.t, slot, H); }
 
   if (daily) {
     const gap = slot > 6 ? 2 : slot > 3 ? 1 : 0, barWidth = Math.min(slot - gap, 24);
@@ -117,7 +119,7 @@ function plotChart(chart) {
       if (!p.added) return;
       // Keep small days visible next to very large ones.
       const height = Math.max(2, y(0) - y(p.added)), radius = Math.min(4, barWidth / 2, height);
-      c.fillStyle = active == null || active === i ? chart.color : chart.color + '80';
+      c.fillStyle = active == null || active === i ? color : color + '80';
       c.beginPath(); c.roundRect(x(i) + (slot - barWidth) / 2, y(0) - height, barWidth, height, [radius, radius, 0, 0]); c.fill();
     });
   } else {
@@ -127,18 +129,18 @@ function plotChart(chart) {
       data.forEach((p, i) => { c.lineTo(x(i), y(p.total)); c.lineTo(x(i + 1), y(p.total)); });
     };
     const gradient = c.createLinearGradient(0, pad.t, 0, h - pad.b);
-    gradient.addColorStop(0, chart.color + '44'); gradient.addColorStop(1, chart.color + '00');
+    gradient.addColorStop(0, color + '44'); gradient.addColorStop(1, color + '00');
     line(); c.lineTo(x(data.length), y(0)); c.lineTo(x(0), y(0)); c.closePath(); c.fillStyle = gradient; c.fill();
-    line(); c.strokeStyle = chart.color; c.lineWidth = 2; c.lineJoin = 'round'; c.stroke();
+    line(); c.strokeStyle = color; c.lineWidth = 2; c.lineJoin = 'round'; c.stroke();
     if (active != null) {
       c.beginPath(); c.arc(x(active + .5), y(data[active].total), 5, 0, Math.PI * 2);
-      c.fillStyle = chart.color; c.fill(); c.strokeStyle = '#121c30'; c.lineWidth = 2; c.stroke();
+      c.fillStyle = color; c.fill(); c.strokeStyle = token('--panel'); c.lineWidth = 2; c.stroke();
     }
   }
 
   // Evenly spaced whole days, counted back so the latest day is always labelled.
   const labelStep = Math.max(1, Math.ceil((data.length - 1) / (W > 380 ? 4 : 3)));
-  c.fillStyle = '#a3b3cc'; c.textBaseline = 'bottom';
+  c.fillStyle = ink; c.textBaseline = 'bottom';
   for (let i = data.length - 1; i >= 0; i -= labelStep) {
     const atEnd = i === data.length - 1;
     c.textAlign = atEnd ? 'right' : 'center';
@@ -422,6 +424,8 @@ $('more').addEventListener('click', () => {
   if ($('more').hidden) $('transactions').rows[firstNew]?.querySelector('a')?.focus({preventScroll: true});
 });
 load();
+// Fonts can arrive after the first drawing.
+document.fonts?.ready.then(() => drawCharts(true));
 // Phones fire resize when the address bar hides; only a new width matters.
 let lastWidth = window.innerWidth;
 window.addEventListener('resize', () => {
