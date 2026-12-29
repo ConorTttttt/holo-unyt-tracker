@@ -56,11 +56,19 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#5ce1c0,#76b8ff);color:
 canvas{display:block;width:100%;height:100%}
 .empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px}
 
-.spend{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:16px;padding:16px 22px;border:1px solid #327e6e;background:#12303a;border-radius:16px;color:var(--text);text-decoration:none}
-.spend:hover{color:var(--text);border-color:var(--accent)}
-.spend b{display:block;font-size:16px}
-.spend small{color:#bccbe0;font-size:13px}
-.spend .go{color:var(--accent);font-size:22px}
+.arrows{display:flex;gap:8px}
+.arrows button{border:1px solid var(--border);color:var(--text);font-size:18px;width:44px;min-height:44px;padding:0}
+.arrows button:disabled{opacity:.35;cursor:default}
+.places{display:flex;gap:12px;list-style:none;margin:16px 0 12px;padding:4px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:4px;scrollbar-width:thin;scrollbar-color:#3b4d70 transparent}
+.places li{flex:0 0 calc((100% - 24px)/3);scroll-snap-align:start}
+.places a{display:flex;flex-direction:column;gap:6px;height:100%;padding:16px;border:1px solid #327e6e;background:#12303a;border-radius:12px;color:var(--text);text-decoration:none}
+.places a:hover{border-color:var(--accent)}
+.places b{font-size:17px}
+.places a>span{font-size:14px;color:#c6d3e4}
+.places small{margin-top:auto;padding-top:8px;font-size:13px;color:#bccbe0}
+.places small strong{color:var(--accent)}
+@media(prefers-reduced-motion:no-preference){.places{scroll-behavior:smooth}}
+@media(max-width:1000px){.places li{flex-basis:calc((100% - 12px)/2)}}
 .toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:22px}
 .segments{display:inline-flex;border:1px solid var(--border);background:var(--panel);border-radius:12px;padding:3px}
 button{font:600 13px/1.2 inherit;font-family:inherit;color:var(--muted);background:none;border:0;border-radius:9px;padding:0 14px;min-height:38px;cursor:pointer}
@@ -121,7 +129,8 @@ footer{padding:26px 0 44px;font-size:13px;color:var(--muted)}
   .equation div:first-child{grid-column:2}
   .equation b{font-size:16px;order:2}
   .equation i{font-size:18px}
-  .spend{margin-top:10px;padding:14px}
+  .places li{flex-basis:84%}
+  .arrows{display:none}
   .panel{margin-top:10px;padding:18px 14px}
   .chartbox{height:210px}
   /* Each event becomes a short block so nothing is cut off. */

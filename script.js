@@ -300,6 +300,25 @@ function showEvents() {
   $('more').textContent = `Show ${Math.min(left, MORE_ROWS)} more (${left} left)`;
 }
 
+function setUpPlaces() {
+  const list = $('places'), prev = $('spend-prev'), next = $('spend-next');
+  // Move by as many whole cards as fit on screen.
+  const move = direction => {
+    const [first, second] = list.children, width = second.offsetLeft - first.offsetLeft;
+    list.scrollBy({left: direction * Math.max(1, Math.floor((list.clientWidth + 12) / width)) * width});
+  };
+  const update = () => {
+    const end = list.scrollWidth - list.clientWidth;
+    prev.disabled = list.scrollLeft <= 5;
+    next.disabled = list.scrollLeft >= end - 5;
+  };
+  prev.addEventListener('click', () => move(-1));
+  next.addEventListener('click', () => move(1));
+  list.addEventListener('scroll', update, {passive: true});
+  window.addEventListener('resize', update);
+  update();
+}
+
 function setUpCopy() {
   for (const button of document.querySelectorAll('[data-copy]')) button.addEventListener('click', async () => {
     let message = 'Copied';
@@ -360,6 +379,7 @@ async function load() {
 }
 
 setUpCharts();
+setUpPlaces();
 setUpCopy();
 setUpChoice('range', value => { chartState.range = value; drawCharts(); });
 setUpChoice('view', value => { chartState.view = value; drawCharts(); });

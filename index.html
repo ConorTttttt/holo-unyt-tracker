@@ -5,7 +5,7 @@
   <meta name="theme-color" content="#0b1020">
   <meta name="description" content="Unofficial, community-made HOT to Unyt Ethereum bridge tracking dashboard. Not affiliated with Holo or Unyt.">
   <title>Unofficial Community Tracker — HOLO / Unyt Bridge</title>
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="canonical" href="https://conortttttt.github.io/holo-unyt-tracker/">
   <meta property="og:type" content="website">
@@ -56,7 +56,20 @@
       <p>Released: <b id="estimated-claimed">—</b> HOT in claims (estimated) and <b id="admin-withdrawn">—</b> HOT in emergency admin releases.</p>
     </section>
 
-    <a class="spend" href="https://directory.holoventures.io/" target="_blank" rel="noopener"><span><b>Where can I spend HoloFuel?</b><small>Browse Decent Directory by Holo Ventures and look for the teal ribbon, which marks who accepts HoloFuel. Separate website, not run by this tracker.</small></span><span class="go" aria-hidden="true">↗</span></a>
+    <section class="panel spend" aria-labelledby="spend-title">
+      <div class="heading"><div><h2 id="spend-title">Where can I spend HoloFuel?</h2><p class="sub">Places marked as accepting HoloFuel in Decent Directory by Holo Ventures.</p></div>
+      <div class="arrows"><button type="button" id="spend-prev" aria-label="Previous places">←</button><button type="button" id="spend-next" aria-label="Next places">→</button></div></div>
+      <!-- Hand-kept list: see "Places that accept HoloFuel" in README.md before editing. -->
+      <ul class="places" id="places" tabindex="0" aria-label="Places that accept HoloFuel">
+        <li><a href="https://directory.holoventures.io/listings/coasys/" target="_blank" rel="noopener"><b>Coasys <span aria-hidden="true">↗</span></b><span>Collaboration tools for groups and their AI agents.</span><small>HoloFuel pays for <strong>hosted services</strong></small></a></li>
+        <li><a href="https://directory.holoventures.io/listings/edge-nodes/" target="_blank" rel="noopener"><b>Edge Nodes <span aria-hidden="true">↗</span></b><span>Hosting from a network of independent operators.</span><small>HoloFuel pays for <strong>hosting workloads</strong></small></a></li>
+        <li><a href="https://directory.holoventures.io/listings/flowsta-identity-and-vault/" target="_blank" rel="noopener"><b>Flowsta <span aria-hidden="true">↗</span></b><span>Sign-in and private data kept on your own devices.</span><small>HoloFuel pays for <strong>Pro features</strong></small></a></li>
+        <li><a href="https://directory.holoventures.io/listings/sign-it/" target="_blank" rel="noopener"><b>Sign It <span aria-hidden="true">↗</span></b><span>Prove you made something, and set terms for its use.</span><small>HoloFuel pays for <strong>cloud-based signing</strong></small></a></li>
+        <li><a href="https://directory.holoventures.io/listings/wind-tunnel/" target="_blank" rel="noopener"><b>Wind Tunnel <span aria-hidden="true">↗</span></b><span>Scale testing for Holochain apps.</span><small>HoloFuel pays for <strong>hosting workloads</strong></small></a></li>
+        <li><a href="https://directory.holoventures.io/listings/your-own-ai/" target="_blank" rel="noopener"><b>Your Own AI <span aria-hidden="true">↗</span></b><span>Private AI on your own computer.</span><small>HoloFuel pays for <strong>online frontier models and other Pro features</strong></small></a></li>
+      </ul>
+      <p class="sub">List checked 29 Dec 2026. These are separate projects, not run or endorsed by this tracker. <a href="https://directory.holoventures.io/" target="_blank" rel="noopener">Browse the full directory ↗</a></p>
+    </section>
 
     <div class="toolbar">
       <div class="segments" id="range" role="group" aria-label="Chart period"><button type="button" data-value="7" aria-pressed="false">7 days</button><button type="button" data-value="30" aria-pressed="false">30 days</button><button type="button" data-value="all" aria-pressed="true">All</button></div>
@@ -95,6 +108,6 @@
       <div class="address"><span>HOT token contract</span><a target="_blank" rel="noopener" href="https://etherscan.io/token/0x6c6ee5e31d828de241282b9606c8e98ea48526e2">0x6c6ee5e31d828de241282b9606c8e98ea48526e2</a><button type="button" data-copy="0x6c6ee5e31d828de241282b9606c8e98ea48526e2" aria-label="Copy HOT token contract address">Copy</button></div>
       <p id="copy-status" class="sr" role="status"></p>
     </footer>
-  </main><script src="script.js?v=5" defer></script>
+  </main><script src="script.js?v=6" defer></script>
 </body>
 </html>
